@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Práctica de subordinadas · Natalia</title>
+<style>
+:root{
+--bg:#e2e8f0;
+--card:#ffffff;
+--ink:#020617;
+--muted:#64748b;
+--line:#cbd5e1;
+--dark:#0f172a;
+--accent:#f97316;
+--ok:#16a34a;
+--bad:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial, Helvetica, sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{display:grid;grid-template-columns:420px 1fr;gap:26px;min-height:100vh;padding:28px}
+.panel{background:white;border-radius:28px;padding:28px;box-shadow:0 12px 35px rgba(15,23,42,.10)}
+.side{height:fit-content;position:sticky;top:24px}
+h1{font-size:1.8rem;margin:0 0 22px}
+h2{font-size:1.8rem;margin:0 0 18px}
+select{width:100%;font-size:1.1rem;padding:16px;border-radius:14px;border:2px solid var(--line);background:white}
+.counter{margin-top:14px;font-weight:bold;color:#334155}
+.theory{background:#fff7ed;border-left:7px solid var(--accent);border-radius:14px;padding:16px;margin:14px 0 18px;font-size:1.08rem;line-height:1.5}
+.tip{background:#eff6ff;border-left:7px solid #2563eb;border-radius:14px;padding:14px;margin:12px 0 20px;line-height:1.5}
+.sentence{font-size:2.05rem;line-height:1.75;font-weight:800;margin:22px 0 28px}
+.chunk{display:inline-block;background:#f8fafc;border:2px solid var(--line);border-radius:14px;padding:18px 20px;margin:7px;cursor:pointer;transition:.15s}
+.chunk:hover{background:#e0f2fe;transform:translateY(-1px)}
+.chunk.ok{background:#dcfce7;border-color:var(--ok);color:#166534}
+.chunk.bad{background:#fee2e2;border-color:var(--bad);color:#991b1b}
+button{background:var(--dark);color:white;border:0;border-radius:14px;padding:14px 18px;font-weight:800;cursor:pointer;margin:8px 8px 8px 0;font-size:1rem}
+button:hover{transform:scale(1.02)}
+.none{background:#8b2f16}
+.nav{background:#334155}
+.feedback{font-size:1.1rem;font-weight:bold;margin-top:14px;min-height:30px}
+.analysis{display:none;background:#0f172a;color:white;border-radius:18px;padding:18px;margin-top:14px;white-space:pre-wrap;line-height:1.7;font-size:1.05rem}
+.progress{margin-top:18px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:14px}
+.dots{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:999px;border:2px solid #cbd5e1;background:white;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.dot.active{background:#dbeafe;border-color:#2563eb;color:#1d4ed8}
+.dot.done{background:#dcfce7;border-color:#16a34a;color:#166534}
+.help{font-size:.98rem;color:#475569;line-height:1.5;margin-top:16px}
+@media(max-width:900px){
+.wrap{grid-template-columns:1fr;padding:16px}
+.side{position:static}
+.sentence{font-size:1.45rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<aside class="panel side">
+<h1>🎯 Elige práctica</h1>
+<select id="selector" onchange="changeType()"></select>
+<div class="counter" id="counter"></div>
+<div class="progress">
+<b>Progreso del tipo</b>
+<div class="dots" id="dots"></div>
+</div>
+<div class="help">
+<b>Cómo se usa:</b><br>
+1. Elige un tipo.<br>
+2. Clica el fragmento que sea subordinada.<br>
+3. Si no hay subordinada, pulsa “No hay subordinada”.<br>
+4. Corrige, lee el porqué y mira el análisis.
+</div>
+</aside>
+
+<main class="panel">
+<h2 id="title"></h2>
+<div class="theory" id="theory"></div>
+<div class="tip" id="tip"></div>
+
+<div class="sentence" id="sentence"></div>
+
+<button class="none" onclick="checkNone()">No hay subordinada</button>
+<button onclick="toggleAnalysis()">Ver análisis</button>
+<button class="nav" onclick="prevItem()">← Anterior</button>
+<button class="nav" onclick="nextItem()">Siguiente →</button>
+
+<div id="feedback" class="feedback"></div>
+<div id="analysis" class="analysis"></div>
+</main>
+
+</div>
+
+<script>
+const data = [{"title": "Sustantiva de CD", "theory": "Funciona como complemento directo del verbo. Se puede sustituir por «eso».", "tip": "Pregunta al verbo: ¿qué dijo?, ¿qué explicó?, ¿qué sabe?", "items": [{"sentence": "El profesor explicó que habría examen mañana.", "chunks": ["El profesor explicó", "que habría examen mañana"], "answer": 1, "analysis": "«que habría examen mañana» es subordinada sustantiva de CD. Prueba: El profesor explicó eso.", "wrongs": ["Eso es la oración principal; contiene el verbo del que depende la subordinada.", "Correcto. Es lo que explicó el profesor."]}, {"sentence": "Ana dijo que llegaría tarde.", "chunks": ["Ana dijo", "que llegaría tarde"], "answer": 1, "analysis": "«que llegaría tarde» es subordinada sustantiva de CD. Prueba: Ana dijo eso.", "wrongs": ["Eso es la principal.", "Correcto. Es lo que dijo Ana."]}, {"sentence": "Todos sabemos que puedes hacerlo.", "chunks": ["Todos sabemos", "que puedes hacerlo"], "answer": 1, "analysis": "«que puedes hacerlo» es subordinada sustantiva de CD. Prueba: Todos sabemos eso.", "wrongs": ["Eso es la principal.", "Correcto. Es lo que sabemos."]}, {"sentence": "Nadie imaginaba que ganaríamos.", "chunks": ["Nadie imaginaba", "que ganaríamos"], "answer": 1, "analysis": "«que ganaríamos» es subordinada sustantiva de CD. Prueba: Nadie imaginaba eso.", "wrongs": ["Eso es la principal.", "Correcto. Es lo imaginado."]}, {"sentence": "Mi madre comentó que volvería pronto.", "chunks": ["Mi madre comentó", "que volvería pronto"], "answer": 1, "analysis": "«que volvería pronto» es subordinada sustantiva de CD. Prueba: Mi madre comentó eso.", "wrongs": ["Eso es la principal.", "Correcto. Es lo que comentó."]}]}, {"title": "Sustantiva de sujeto", "theory": "La subordinada completa realiza la función de sujeto.", "tip": "Prueba: sustituye por «eso». Que estudies importa → Eso importa.", "items": [{"sentence": "Que estudies más es importante.", "chunks": ["Que estudies más", "es importante"], "answer": 0, "analysis": "«Que estudies más» es subordinada sustantiva de sujeto. Prueba: Eso es importante.", "wrongs": ["Correcto. Toda la subordinada hace de sujeto.", "Eso es el predicado, no la subordinada."]}, {"sentence": "Que Natalia practique es fundamental.", "chunks": ["Que Natalia practique", "es fundamental"], "answer": 0, "analysis": "«Que Natalia practique» es subordinada sustantiva de sujeto. Prueba: Eso es fundamental.", "wrongs": ["Correcto.", "Eso es el predicado."]}, {"sentence": "Que vengas hoy me alegra.", "chunks": ["Que vengas hoy", "me alegra"], "answer": 0, "analysis": "«Que vengas hoy» es subordinada sustantiva de sujeto. Prueba: Eso me alegra.", "wrongs": ["Correcto.", "Eso es el predicado."]}, {"sentence": "Que llueva tanto no ayuda.", "chunks": ["Que llueva tanto", "no ayuda"], "answer": 0, "analysis": "«Que llueva tanto» es subordinada sustantiva de sujeto. Prueba: Eso no ayuda.", "wrongs": ["Correcto.", "Eso es el predicado."]}, {"sentence": "Que escuches con atención es necesario.", "chunks": ["Que escuches con atención", "es necesario"], "answer": 0, "analysis": "«Que escuches con atención» es subordinada sustantiva de sujeto. Prueba: Eso es necesario.", "wrongs": ["Correcto.", "Eso es el predicado."]}]}, {"title": "Sustantiva de complemento de régimen", "theory": "Depende de un verbo que exige preposición: confiar en, insistir en, arrepentirse de...", "tip": "Prueba: verbo + preposición + eso. Confío en que aprobarás → Confío en eso.", "items": [{"sentence": "Confío en que aprobarás la sintaxis.", "chunks": ["Confío", "en que aprobarás la sintaxis"], "answer": 1, "analysis": "«en que aprobarás la sintaxis» es subordinada sustantiva de complemento de régimen. Confiar exige «en».", "wrongs": ["Ese es el verbo principal; falta la subordinada introducida por preposición.", "Correcto. Es el complemento exigido por «confío»."]}, {"sentence": "Insistió en que fuéramos todos.", "chunks": ["Insistió", "en que fuéramos todos"], "answer": 1, "analysis": "«en que fuéramos todos» es sustantiva de complemento de régimen. Insistir exige «en».", "wrongs": ["Ese es el verbo principal.", "Correcto."]}, {"sentence": "Se arrepintió de haber mentido.", "chunks": ["Se arrepintió", "de haber mentido"], "answer": 1, "analysis": "«de haber mentido» es subordinada sustantiva de infinitivo / complemento de régimen.", "wrongs": ["Ese es el verbo principal.", "Correcto. Arrepentirse exige «de»."]}, {"sentence": "Sueña con que todo cambie.", "chunks": ["Sueña", "con que todo cambie"], "answer": 1, "analysis": "«con que todo cambie» es sustantiva de complemento de régimen. Soñar exige «con».", "wrongs": ["Ese es el verbo principal.", "Correcto."]}, {"sentence": "Pensaba en que podrían venir.", "chunks": ["Pensaba", "en que podrían venir"], "answer": 1, "analysis": "«en que podrían venir» es sustantiva de complemento de régimen. Pensar exige «en».", "wrongs": ["Ese es el verbo principal.", "Correcto."]}]}, {"title": "Interrogativa indirecta", "theory": "Es una pregunta indirecta dentro de una oración. No lleva signos de interrogación.", "tip": "Suele empezar por quién, qué, dónde, cuándo, cómo, por qué o si.", "items": [{"sentence": "No sé quién llamó a la puerta.", "chunks": ["No sé", "quién llamó a la puerta"], "answer": 1, "analysis": "«quién llamó a la puerta» es subordinada sustantiva interrogativa indirecta / CD. Prueba: No sé eso.", "wrongs": ["Eso es la principal.", "Correcto. Es la pregunta indirecta."]}, {"sentence": "Preguntó dónde vivías.", "chunks": ["Preguntó", "dónde vivías"], "answer": 1, "analysis": "«dónde vivías» es subordinada sustantiva interrogativa indirecta / CD.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Ignoramos cuándo llegará.", "chunks": ["Ignoramos", "cuándo llegará"], "answer": 1, "analysis": "«cuándo llegará» es subordinada sustantiva interrogativa indirecta / CD.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Explícame cómo lo hiciste.", "chunks": ["Explícame", "cómo lo hiciste"], "answer": 1, "analysis": "«cómo lo hiciste» es subordinada sustantiva interrogativa indirecta / CD.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Nadie sabe por qué ocurrió.", "chunks": ["Nadie sabe", "por qué ocurrió"], "answer": 1, "analysis": "«por qué ocurrió» es subordinada sustantiva interrogativa indirecta / CD.", "wrongs": ["Eso es la principal.", "Correcto."]}]}, {"title": "De relativo especificativa", "theory": "Complementa a un sustantivo anterior, llamado antecedente, y limita su significado.", "tip": "No va entre comas. Indica exactamente de qué persona o cosa hablamos.", "items": [{"sentence": "Los alumnos que estudian aprueban.", "chunks": ["Los alumnos", "que estudian", "aprueban"], "answer": 1, "analysis": "«que estudian» es subordinada de relativo especificativa. Antecedente: alumnos.", "wrongs": ["Ese es el antecedente, no la subordinada.", "Correcto.", "Eso es el verbo principal."]}, {"sentence": "El coche que compró Ana es azul.", "chunks": ["El coche", "que compró Ana", "es azul"], "answer": 1, "analysis": "«que compró Ana» es subordinada de relativo especificativa. Antecedente: coche.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el predicado principal."]}, {"sentence": "La casa que vimos ayer era enorme.", "chunks": ["La casa", "que vimos ayer", "era enorme"], "answer": 1, "analysis": "«que vimos ayer» es subordinada de relativo especificativa. Antecedente: casa.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el predicado principal."]}, {"sentence": "Los niños que corren están cansados.", "chunks": ["Los niños", "que corren", "están cansados"], "answer": 1, "analysis": "«que corren» es subordinada de relativo especificativa. Antecedente: niños.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el predicado principal."]}, {"sentence": "El libro que estoy leyendo es difícil.", "chunks": ["El libro", "que estoy leyendo", "es difícil"], "answer": 1, "analysis": "«que estoy leyendo» es subordinada de relativo especificativa. Antecedente: libro.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el predicado principal."]}]}, {"title": "De relativo explicativa", "theory": "Complementa a un antecedente, pero solo añade información extra.", "tip": "Va entre comas. Si la quitamos, la oración principal sigue completa.", "items": [{"sentence": "Natalia, que estudia mucho, aprobará.", "chunks": ["Natalia", "que estudia mucho", "aprobará"], "answer": 1, "analysis": "«que estudia mucho» es subordinada de relativo explicativa. Antecedente: Natalia. Va entre comas.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el verbo principal."]}, {"sentence": "Ana, que estaba cansada, se fue.", "chunks": ["Ana", "que estaba cansada", "se fue"], "answer": 1, "analysis": "«que estaba cansada» es subordinada de relativo explicativa. Antecedente: Ana.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el predicado principal."]}, {"sentence": "Mi padre, que es médico, trabaja allí.", "chunks": ["Mi padre", "que es médico", "trabaja allí"], "answer": 1, "analysis": "«que es médico» es subordinada de relativo explicativa. Antecedente: padre.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el predicado principal."]}, {"sentence": "Sevilla, que tiene mucho turismo, es preciosa.", "chunks": ["Sevilla", "que tiene mucho turismo", "es preciosa"], "answer": 1, "analysis": "«que tiene mucho turismo» es subordinada de relativo explicativa. Antecedente: Sevilla.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el predicado principal."]}, {"sentence": "El profesor, que llegó tarde, pidió disculpas.", "chunks": ["El profesor", "que llegó tarde", "pidió disculpas"], "answer": 1, "analysis": "«que llegó tarde» es subordinada de relativo explicativa. Antecedente: profesor.", "wrongs": ["Ese es el antecedente.", "Correcto.", "Eso es el predicado principal."]}]}, {"title": "Adverbial temporal", "theory": "Indica cuándo ocurre la acción principal.", "tip": "Nexos frecuentes: cuando, mientras, antes de que, después de que, en cuanto.", "items": [{"sentence": "Cuando termine el examen, saldremos.", "chunks": ["Cuando termine el examen", "saldremos"], "answer": 0, "analysis": "«Cuando termine el examen» es subordinada adverbial temporal. Indica cuándo saldremos.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Mientras tú estudias, yo preparo la cena.", "chunks": ["Mientras tú estudias", "yo preparo la cena"], "answer": 0, "analysis": "«Mientras tú estudias» es subordinada adverbial temporal. Indica cuándo preparo la cena.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Antes de que llegues, terminaré.", "chunks": ["Antes de que llegues", "terminaré"], "answer": 0, "analysis": "«Antes de que llegues» es subordinada adverbial temporal.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Después de que hablara, todos aplaudieron.", "chunks": ["Después de que hablara", "todos aplaudieron"], "answer": 0, "analysis": "«Después de que hablara» es subordinada adverbial temporal.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "En cuanto llegues, avísame.", "chunks": ["En cuanto llegues", "avísame"], "answer": 0, "analysis": "«En cuanto llegues» es subordinada adverbial temporal.", "wrongs": ["Correcto.", "Eso es la principal."]}]}, {"title": "Adverbial causal", "theory": "Explica la causa o motivo de la acción principal.", "tip": "Nexos frecuentes: porque, como, ya que, puesto que.", "items": [{"sentence": "No vino porque estaba enferma.", "chunks": ["No vino", "porque estaba enferma"], "answer": 1, "analysis": "«porque estaba enferma» es subordinada adverbial causal. Explica por qué no vino.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Como llovía mucho, nos quedamos en casa.", "chunks": ["Como llovía mucho", "nos quedamos en casa"], "answer": 0, "analysis": "«Como llovía mucho» es subordinada adverbial causal. Explica por qué nos quedamos.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Se enfadó porque no le avisaron.", "chunks": ["Se enfadó", "porque no le avisaron"], "answer": 1, "analysis": "«porque no le avisaron» es subordinada adverbial causal.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Ya que insististe, iremos.", "chunks": ["Ya que insististe", "iremos"], "answer": 0, "analysis": "«Ya que insististe» es subordinada adverbial causal.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Puesto que estudiaste, aprobarás.", "chunks": ["Puesto que estudiaste", "aprobarás"], "answer": 0, "analysis": "«Puesto que estudiaste» es subordinada adverbial causal.", "wrongs": ["Correcto.", "Eso es la principal."]}]}, {"title": "Adverbial final", "theory": "Indica la finalidad o intención de la acción principal.", "tip": "Nexos frecuentes: para que, a fin de que. También puede aparecer con infinitivo.", "items": [{"sentence": "Te llamo para que me ayudes.", "chunks": ["Te llamo", "para que me ayudes"], "answer": 1, "analysis": "«para que me ayudes» es subordinada adverbial final. Indica para qué te llamo.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Estudia para que apruebes.", "chunks": ["Estudia", "para que apruebes"], "answer": 1, "analysis": "«para que apruebes» es subordinada adverbial final.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Se lo explicó a fin de que entendiera.", "chunks": ["Se lo explicó", "a fin de que entendiera"], "answer": 1, "analysis": "«a fin de que entendiera» es subordinada adverbial final.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Entrena para ganar el campeonato.", "chunks": ["Entrena", "para ganar el campeonato"], "answer": 1, "analysis": "«para ganar el campeonato» es subordinada adverbial final de infinitivo.", "wrongs": ["Eso es la principal.", "Correcto."]}, {"sentence": "Trabaja mucho para conseguir sus metas.", "chunks": ["Trabaja mucho", "para conseguir sus metas"], "answer": 1, "analysis": "«para conseguir sus metas» es subordinada adverbial final de infinitivo.", "wrongs": ["Eso es la principal.", "Correcto."]}]}, {"title": "Adverbial condicional", "theory": "Expresa una condición para que se cumpla la acción principal.", "tip": "Nexos frecuentes: si, siempre que, con tal de que, a menos que.", "items": [{"sentence": "Si estudias, aprobarás.", "chunks": ["Si estudias", "aprobarás"], "answer": 0, "analysis": "«Si estudias» es subordinada adverbial condicional. Expresa la condición.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Siempre que respetes las normas, podrás participar.", "chunks": ["Siempre que respetes las normas", "podrás participar"], "answer": 0, "analysis": "«Siempre que respetes las normas» es subordinada adverbial condicional.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Con tal de que vengas, seré feliz.", "chunks": ["Con tal de que vengas", "seré feliz"], "answer": 0, "analysis": "«Con tal de que vengas» es subordinada adverbial condicional.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "A menos que llueva, saldremos.", "chunks": ["A menos que llueva", "saldremos"], "answer": 0, "analysis": "«A menos que llueva» es subordinada adverbial condicional.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Si Natalia practica, mejorará.", "chunks": ["Si Natalia practica", "mejorará"], "answer": 0, "analysis": "«Si Natalia practica» es subordinada adverbial condicional.", "wrongs": ["Correcto.", "Eso es la principal."]}]}, {"title": "Adverbial concesiva", "theory": "Presenta un obstáculo que no impide la acción principal.", "tip": "Nexos frecuentes: aunque, por más que, a pesar de que.", "items": [{"sentence": "Aunque llueva, iremos al partido.", "chunks": ["Aunque llueva", "iremos al partido"], "answer": 0, "analysis": "«Aunque llueva» es subordinada adverbial concesiva. La lluvia no impide ir.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Aunque estaba cansada, siguió trabajando.", "chunks": ["Aunque estaba cansada", "siguió trabajando"], "answer": 0, "analysis": "«Aunque estaba cansada» es subordinada adverbial concesiva.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Por más que estudie, sigue nervioso.", "chunks": ["Por más que estudie", "sigue nervioso"], "answer": 0, "analysis": "«Por más que estudie» es subordinada adverbial concesiva.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Aunque sea difícil, lo intentaré.", "chunks": ["Aunque sea difícil", "lo intentaré"], "answer": 0, "analysis": "«Aunque sea difícil» es subordinada adverbial concesiva.", "wrongs": ["Correcto.", "Eso es la principal."]}, {"sentence": "Aunque no quiera, tendrá que hacerlo.", "chunks": ["Aunque no quiera", "tendrá que hacerlo"], "answer": 0, "analysis": "«Aunque no quiera» es subordinada adverbial concesiva.", "wrongs": ["Correcto.", "Eso es la principal."]}]}, {"title": "Coordinada adversativa", "theory": "No hay subordinada: hay dos proposiciones independientes unidas por contraste.", "tip": "Nexos frecuentes: pero, sino, sin embargo, no obstante.", "items": [{"sentence": "Quería salir, pero empezó a llover.", "chunks": ["Quería salir", "pero", "empezó a llover"], "answer": -1, "analysis": "No hay subordinada. Es una coordinada adversativa. Nexo: «pero».", "wrongs": ["No es subordinada: es una proposición coordinada.", "«pero» es nexo coordinante, no subordinante.", "No es subordinada: es otra proposición coordinada."]}, {"sentence": "Estudió mucho, sin embargo suspendió.", "chunks": ["Estudió mucho", "sin embargo", "suspendió"], "answer": -1, "analysis": "No hay subordinada. Es una coordinada adversativa.", "wrongs": ["No es subordinada.", "Es nexo coordinante adversativo.", "No es subordinada."]}, {"sentence": "No vino Ana, sino Natalia.", "chunks": ["No vino Ana", "sino", "Natalia"], "answer": -1, "analysis": "No hay subordinada. Es una coordinada adversativa con «sino».", "wrongs": ["No es subordinada.", "Es nexo coordinante.", "No es subordinada."]}, {"sentence": "Intentó explicarlo, pero nadie entendió.", "chunks": ["Intentó explicarlo", "pero", "nadie entendió"], "answer": -1, "analysis": "No hay subordinada. Es una coordinada adversativa.", "wrongs": ["No es subordinada.", "Es nexo coordinante.", "No es subordinada."]}, {"sentence": "Es difícil, aunque no imposible.", "chunks": ["Es difícil", "aunque", "no imposible"], "answer": -1, "analysis": "Aquí «aunque» tiene valor coordinante adversativo: no introduce subordinada verbal completa.", "wrongs": ["No es subordinada.", "Aquí funciona como enlace adversativo.", "No es subordinada."]}]}, {"title": "Yuxtapuesta", "theory": "No hay nexo. Las proposiciones se unen por coma, punto y coma o dos puntos.", "tip": "Si no hay nexo y hay varias proposiciones, probablemente sea yuxtapuesta.", "items": [{"sentence": "Llegó tarde; nadie dijo nada.", "chunks": ["Llegó tarde", ";", "nadie dijo nada"], "answer": -1, "analysis": "No hay subordinada. Es una oración compuesta yuxtapuesta.", "wrongs": ["No es subordinada: es una proposición yuxtapuesta.", "El punto y coma separa proposiciones.", "No es subordinada: es otra proposición yuxtapuesta."]}, {"sentence": "Estudia mucho, aprobará seguro.", "chunks": ["Estudia mucho", ",", "aprobará seguro"], "answer": -1, "analysis": "No hay subordinada. Es yuxtapuesta.", "wrongs": ["No es subordinada.", "La coma separa proposiciones.", "No es subordinada."]}, {"sentence": "Sonó el timbre: todos salieron.", "chunks": ["Sonó el timbre", ":", "todos salieron"], "answer": -1, "analysis": "No hay subordinada. Es yuxtapuesta.", "wrongs": ["No es subordinada.", "Los dos puntos separan proposiciones.", "No es subordinada."]}, {"sentence": "No vino Ana; estaba enferma.", "chunks": ["No vino Ana", ";", "estaba enferma"], "answer": -1, "analysis": "No hay subordinada. Es yuxtapuesta.", "wrongs": ["No es subordinada.", "El punto y coma separa proposiciones.", "No es subordinada."]}, {"sentence": "Piensa rápido, responde mejor.", "chunks": ["Piensa rápido", ",", "responde mejor"], "answer": -1, "analysis": "No hay subordinada. Es yuxtapuesta.", "wrongs": ["No es subordinada.", "La coma separa proposiciones.", "No es subordinada."]}]}];
+let currentType = 0;
+let currentItem = 0;
+let done = {};
+
+function init(){
+  const sel = document.getElementById('selector');
+  data.forEach((t,i)=>{
+    const op = document.createElement('option');
+    op.value = i;
+    op.textContent = (i+1)+'. '+t.title;
+    sel.appendChild(op);
+    done[i] = Array(t.items.length).fill(false);
+  });
+  load();
+}
+
+function changeType(){
+  currentType = Number(document.getElementById('selector').value);
+  currentItem = 0;
+  load();
+}
+
+function load(){
+  const t = data[currentType];
+  const item = t.items[currentItem];
+  document.getElementById('title').textContent = t.title;
+  document.getElementById('theory').innerHTML = '<b>Teoría breve:</b> '+t.theory;
+  document.getElementById('tip').innerHTML = '<b>Truco:</b> '+t.tip;
+  document.getElementById('counter').textContent = 'Ejercicio '+(currentItem+1)+' de '+t.items.length;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('analysis').style.display = 'none';
+  document.getElementById('analysis').textContent = item.analysis;
+  const s = document.getElementById('sentence');
+  s.innerHTML = '';
+  item.chunks.forEach((ch,i)=>{
+    const span = document.createElement('span');
+    span.className = 'chunk';
+    span.textContent = ch;
+    span.onclick = () => checkChunk(i, span);
+    s.appendChild(span);
+  });
+  renderDots();
+}
+
+function renderDots(){
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  data[currentType].items.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if(i === currentItem) d.classList.add('active');
+    if(done[currentType][i]) d.classList.add('done');
+    d.textContent = i+1;
+    d.onclick = () => {currentItem=i; load();};
+    dots.appendChild(d);
+  });
+}
+
+function clearMarks(){
+  document.querySelectorAll('.chunk').forEach(x=>x.classList.remove('ok','bad'));
+}
+
+function checkChunk(i, span){
+  clearMarks();
+  const item = data[currentType].items[currentItem];
+  if(i === item.answer){
+    span.classList.add('ok');
+    done[currentType][currentItem] = true;
+    document.getElementById('feedback').textContent = '✅ Correcto. Has señalado la subordinada exacta.';
+    renderDots();
+  }else{
+    span.classList.add('bad');
+    let msg = item.wrongs[i] || 'Ese fragmento no es la subordinada exacta.';
+    document.getElementById('feedback').textContent = '❌ No correcto. '+msg;
+  }
+}
+
+function checkNone(){
+  clearMarks();
+  const item = data[currentType].items[currentItem];
+  if(item.answer === -1){
+    done[currentType][currentItem] = true;
+    document.getElementById('feedback').textContent = '✅ Correcto. Aquí no hay subordinada.';
+    renderDots();
+  }else{
+    document.getElementById('feedback').textContent = '❌ Sí hay subordinada. Busca el fragmento que depende de la principal.';
+  }
+}
+
+function toggleAnalysis(){
+  const a = document.getElementById('analysis');
+  a.style.display = a.style.display === 'block' ? 'none' : 'block';
+}
+
+function nextItem(){
+  const max = data[currentType].items.length;
+  currentItem = (currentItem + 1) % max;
+  load();
+}
+
+function prevItem(){
+  const max = data[currentType].items.length;
+  currentItem = (currentItem - 1 + max) % max;
+  load();
+}
+
+init();
+</script>
+</body>
+</html>
